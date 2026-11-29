@@ -1,19 +1,19 @@
 (()=>{'use strict';
 const $=id=>document.getElementById(id),config=window.HYDRO_OFFICIAL_CONFIG||{},status=(s)=>{$('teacherStatus').textContent=s;};
 const bytes=new Uint8Array(32);crypto.getRandomValues(bytes);const nonce=Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
-let accessCode='',token=null,bridge=null,origin='',busy=false,authenticated=false,watchdog=null;
+let token=null,bridge=null,origin='',busy=false,authenticated=false,watchdog=null;
 function trusted(o){try{const u=new URL(o);return u.protocol==='https:'&&(u.hostname==='script.google.com'||u.hostname==='script.googleusercontent.com'||u.hostname.endsWith('.googleusercontent.com')&&u.hostname.includes('script'));}catch(e){return false;}}
-function reset(message){clearTimeout(watchdog);token=null;accessCode='';bridge=null;origin='';busy=false;authenticated=false;$('teacherFrame').hidden=true;$('teacherFrame').removeAttribute('src');$('teacherLogin').hidden=false;$('teacherBar').hidden=true;status(message);}
+function reset(message){clearTimeout(watchdog);token=null;bridge=null;origin='';busy=false;authenticated=false;$('teacherFrame').hidden=true;$('teacherFrame').removeAttribute('src');$('teacherLogin').hidden=false;$('teacherBar').hidden=true;status(message);}
 function login(r){
  if(busy||authenticated)return;if(!r||typeof r.credential!=='string'){status('Connexion Google non confirmée.');return;}
  if(!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(config.appsScriptUrl||'')){status('Plateforme non activée.');return;}
- accessCode=$('teacherCode').value.trim();$('teacherCode').value='';if(!/^[A-Fa-f0-9]{32}$/.test(accessCode.replace(/\s/g,''))){accessCode='';status('Saisissez le code confidentiel de 32 caractères fourni par l’hébergeur, puis choisissez votre compte Google.');return;}busy=true;token=r.credential;status('Vérification de votre compte Google…');
+ busy=true;token=r.credential;status('Vérification de votre compte Google…');
  const url=new URL(config.appsScriptUrl);url.searchParams.set('bridge',nonce);url.searchParams.set('course',config.courseSlug);url.searchParams.set('mode','teacher');
  $('teacherFrame').src=url.href;watchdog=setTimeout(()=>reset('Délai dépassé. Réessayez.'),120000);
 }
 window.addEventListener('message',e=>{
  if(!trusted(e.origin)||!e.data||e.data.nonce!==nonce)return;const d=e.data;
- if(d.kind==='hydro-frame-ready'&&busy&&token&&!bridge){bridge=e.source;origin=e.origin;bridge.postMessage({kind:'hydro-auth-token',nonce,token,code:accessCode},origin);accessCode='';token=null;return;}
+ if(d.kind==='hydro-frame-ready'&&busy&&token&&!bridge){bridge=e.source;origin=e.origin;bridge.postMessage({kind:'hydro-auth-token',nonce,token},origin);return;}
  if(!bridge||e.source!==bridge)return;
  if(d.kind==='hydro-auth-result'){
   if(!busy)return;clearTimeout(watchdog);token=null;busy=false;
