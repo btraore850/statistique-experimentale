@@ -1,0 +1,1 @@
+window.HYDRO_OFFICIAL_CONFIG=Object.freeze({"googleClientId": "50947851679-5lc1b8su29h7dlgc2060rd5t2sjl8a2c.apps.googleusercontent.com", "appsScriptUrl": "https://script.google.com/macros/s/AKfycby_DS4uLcj6kJ68yfE0MoCLmvGDJPdPg-j86670Me73iS9MDEPra-Huc5AqmgUyyans/exec", "courseSlug": "statistique-experimentale"});
