@@ -1,0 +1,1 @@
+window.HYDRO_DEMO_QUESTIONS=[];
