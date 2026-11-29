@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#0b3954">
+  <title>Évaluations officielles — Statistique Expérimentale</title>
+  <style>
+    :root{--navy:#0b3954;--teal:#087c91;--ink:#17374c;--bg:#f5f9fb;--line:#dce7ed}
+    *{box-sizing:border-box}body{margin:0;color:var(--ink);background:var(--bg);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+    header{background:linear-gradient(110deg,#07344e,#08818e);color:white;padding:30px max(20px,calc((100% - 980px)/2))}
+    header h1{font-size:clamp(1.7rem,4vw,2.6rem);margin:10px 0 4px}header p{margin:0;color:#e6f6f7}
+    header a{color:#e5f8fc}main{width:min(980px,calc(100% - 30px));margin:28px auto 65px}
+    .card{background:white;border:1px solid var(--line);border-radius:15px;padding:23px;margin-bottom:18px;box-shadow:0 5px 20px #14374e0a}
+    h2{font-size:1.35rem;margin:0 0 12px}.muted{color:#5d7583;font-size:.91rem}
+    .notice{padding:13px 16px;background:#eaf5f7;border-left:4px solid var(--teal);border-radius:5px}
+    #status{margin:16px 0 0;min-height:24px;font-weight:650}#status[data-state="error"]{color:#aa322c}#status[data-state="success"]{color:#12683f}
+    #googleButton{min-height:44px;margin-top:12px}.app-title{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+    .button{border:0;background:#e5f2f5;color:var(--navy);border-radius:8px;padding:10px 14px;font:700 14px system-ui;cursor:pointer}
+    #app{border:0;display:block;width:100%;height:750px;background:white;border-radius:10px}
+    .exam-timer{position:fixed;top:12px;right:12px;z-index:9999;display:flex;flex-direction:column;align-items:center;min-width:108px;padding:9px 12px;border:2px solid var(--teal);border-radius:12px;background:#e5f5f6;color:var(--navy);box-shadow:0 6px 20px #0b395433;font-variant-numeric:tabular-nums}
+    .exam-timer strong{font-size:1.35rem}.exam-timer span{font-size:.75rem;text-align:center;font-weight:750;max-width:180px}.exam-timer.warning{background:#fff6bf;border-color:#caa500;color:#735600}.exam-timer.caution{background:#ffe3c2;border-color:#cf6d1c;color:#8b3e0b}.exam-timer.urgent{background:#fee0dc;border-color:#c34636;color:#962b1d}
+    [hidden]{display:none!important}
+    @media(max-width:690px){.card{padding:15px}main{width:min(100% - 18px,980px)}header{padding:25px 16px}}
+
+    .app-title h2{margin:0}.app-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-left:auto}
+    .rules-button{background:#0b3954;color:white}.rules-button:focus-visible,.rules-close:focus-visible{outline:3px solid #087c91;outline-offset:3px}
+    #examRules{width:min(680px,calc(100% - 24px));max-height:calc(100% - 24px);max-height:calc(100dvh - 24px);margin:auto;padding:0;border:1px solid var(--line);border-radius:14px;color:var(--ink);background:white;box-shadow:0 15px 60px #0b39544d;overflow:hidden}
+    #examRules::backdrop{background:#102b3c99}
+    .rules-layout{display:flex;flex-direction:column;max-height:calc(100vh - 28px);max-height:calc(100dvh - 28px)}
+    .rules-heading,.rules-footer{padding:14px 18px;background:#f5f9fb;flex:none}.rules-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line)}
+    .rules-heading h2{font-size:1.12rem;margin:0;line-height:1.35}.rules-close{min-width:44px;min-height:44px;padding:8px;font-size:1.3rem;line-height:1}
+    .rules-body{padding:12px 18px;overflow:auto;overscroll-behavior:contain;flex:1;min-height:0}.rules-body h3{font-size:1rem;margin:16px 0 6px}.rules-body h3:first-child{margin-top:0}
+    .rules-body ul{margin:0 0 12px;padding-left:1.3em}.rules-body li{margin:5px 0}.rules-footer{border-top:1px solid var(--line);display:flex;justify-content:flex-end}.rules-footer .button{min-height:44px}
+    .rules-login{margin:10px 0 0}.rules-timer-note{margin:0 0 10px;font-size:.9rem;color:#5d7583}
+    @media(max-width:480px){.app-title{gap:10px}.app-actions{margin-left:0;width:100%}.app-actions .button{flex:1;padding:10px 8px;min-height:44px}.rules-body,.rules-heading,.rules-footer{padding-left:13px;padding-right:13px}}
+    .rules-body .rules-subtitle{font-size:1.05rem;color:var(--navy);line-height:1.45}.rules-body p{margin:0 0 12px}.rules-schedule{width:100%;border-collapse:collapse;table-layout:fixed;margin:10px 0 16px;font-variant-numeric:tabular-nums;font-size:.94rem}.rules-schedule th,.rules-schedule td{border:1px solid var(--line);padding:8px;text-align:left;overflow-wrap:anywhere}.rules-schedule th{background:#e5f2f5;color:var(--navy)}.rules-schedule th:first-child{width:42%}.rules-body a{color:var(--navy);overflow-wrap:anywhere}
+    .pin-form{max-width:480px;margin:12px 0 18px}.pin-form label{display:block;font-weight:650;margin:10px 0 5px}.pin-form input{width:100%;border:1px solid #a9c0cb;border-radius:8px;padding:11px 12px;font:inherit;color:var(--ink);background:white}.pin-form .button{margin-top:14px;min-height:44px}.pin-form .button:disabled{opacity:.55;cursor:not-allowed}.google-alternative{padding-top:16px;border-top:1px solid var(--line);margin-top:16px}.google-alternative h3{font-size:1rem;margin:0 0 6px}
+  </style>
+  <script src="config.js"></script>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <script src="../screen-awake.js?v=20261120-1" defer></script>
+  <script src="portal-pin.js?v=20261127-v34" defer></script>
+</head>
+<body>
+<div id="examTimer" class="exam-timer" hidden aria-label="Chronomètre de l'évaluation"><strong id="examTimerValue">--:--</strong><span id="examTimerNotice" role="status" aria-live="polite"></span></div>
+<header>
+  <div><small>Université d&#x27;Agriculture du Bénin · Statistique Expérimentale</small>
+    <h1>Évaluations officielles — Statistique Expérimentale</h1>
+    <p>Calendrier des épreuves, accès à l'heure prévue et résultats privés.</p>
+    <p style="margin-top:12px"><a href="../">← Revenir à l'auto-évaluation libre</a></p>
+  </div>
+</header>
+<main>
+  <section id="loginPanel" class="card">
+    <h2>Accès aux évaluations officielles</h2>
+    <p>Utilisez votre adresse Gmail d’inscription et le PIN individuel à six chiffres communiqué par votre enseignant. Aucun mot de passe Google ni ajout de compte à l’appareil n’est nécessaire.</p>
+    <form id="pinForm" class="pin-form" autocomplete="off">
+      <label for="pinEmail">Adresse Gmail d’inscription</label>
+      <input id="pinEmail" type="email" maxlength="254" autocomplete="off" autocapitalize="none" spellcheck="false" required placeholder="etudiant@gmail.com">
+      <label for="pinCode">Code PIN individuel (6 chiffres)</label>
+      <input id="pinCode" type="password" inputmode="numeric" pattern="[0-9]{6}" minlength="6" maxlength="6" autocomplete="off" required placeholder="••••••">
+      <button id="pinSubmit" class="button rules-button" type="submit">Vérifier et accéder</button>
+    </form>
+    <p class="muted">Ne partagez pas votre PIN. Si vous ne l’avez pas encore reçu, contactez l’enseignant ou utilisez la connexion Google ci-dessous.</p>
+    <div class="google-alternative"><h3>Connexion Google (enseignant ou étudiant)</h3><p>Vous pouvez également utiliser votre compte Google habituel.</p><div id="googleButton"></div></div>
+    <p class="rules-login"><button class="button rules-button" type="button" data-open-rules aria-haspopup="dialog" aria-controls="examRules">📋 Consignes</button></p>
+    <p id="status" role="status" aria-live="polite">Chargement de la connexion Google…</p>
+    <p class="muted">Ne saisissez jamais votre mot de passe Google dans un formulaire de cette plateforme. Le PIN est un code distinct, attribué par l’enseignant.</p>
+  </section>
+  <section class="card" id="appPanel" hidden>
+    <div class="app-title"><h2>Espace d'évaluation</h2><div class="app-actions"><button class="button rules-button" type="button" data-open-rules aria-haspopup="dialog" aria-controls="examRules">📋 Consignes</button><button id="logout" class="button" type="button">Changer de compte</button></div></div>
+    <iframe id="app" title="Espace d'évaluation privé" referrerpolicy="no-referrer" loading="eager"></iframe>
+  </section>
+  <section class="notice">
+    <strong>Confidentialité et accès.</strong> Une évaluation publiée apparaît au calendrier des étudiants concernés avant son ouverture ; le bouton « Commencer » devient disponible seulement pendant la période fixée. Les brouillons, questions, réponses et notes ne sont pas publiés sur ce site.
+    Pendant l'épreuve, le chronomètre reste visible ; à 00:00, les réponses sont soumises automatiquement et la note est calculée sur 10.
+  </section>
+</main>
+
+<dialog id="examRules" aria-labelledby="examRulesTitle">
+  <div class="rules-layout">
+    <div class="rules-heading"><h2 id="examRulesTitle">📢 NOTE À L’ATTENTION DES ÉTUDIANTS</h2><button class="button rules-close" type="button" data-close-rules aria-label="Fermer les consignes">×</button></div>
+    <div class="rules-body" tabindex="0">
+      <h3 class="rules-subtitle">CONSIGNES RELATIVES AUX ÉVALUATIONS OFFICIELLES EN LIGNE</h3>
+      <p>Afin de garantir le bon déroulement des évaluations officielles sur les plateformes pédagogiques, tous les étudiants sont invités à respecter les consignes suivantes.</p>
+      <h3>1. Avant l’évaluation</h3>
+      <ul>
+        <li>Disposer d’une connexion Internet stable et d’un forfait Internet suffisant.</li>
+        <li>S’assurer que son téléphone ou son ordinateur est suffisamment chargé.</li>
+        <li>Utiliser de préférence Google Chrome ou Safari.</li>
+        <li>Activer le réglage automatique de la date et de l’heure de son appareil.</li>
+        <li>Fermer puis rouvrir la plateforme pour bénéficier des dernières mises à jour.</li>
+        <li>Se connecter avec l’adresse Gmail utilisée lors de son inscription.</li>
+        <li>Accéder à la plateforme au moins 15 minutes avant l’heure d’ouverture.</li>
+        <li>Vérifier les horaires, les chapitres concernés, le nombre de QCM et la durée de l’évaluation.</li>
+      </ul>
+      <h3>2. Respect des horaires et de la durée de composition</h3>
+      <p>Il est important de distinguer deux notions :</p>
+      <ul>
+        <li><strong>La fenêtre de démarrage :</strong> période pendant laquelle l’étudiant est autorisé à commencer son évaluation.</li>
+        <li><strong>La durée de composition :</strong> temps individuel accordé à chaque étudiant à compter du lancement de sa tentative.</li>
+      </ul>
+      <p>Tout étudiant qui commence son évaluation pendant la fenêtre autorisée bénéficie de la totalité du temps de composition prévu, même si sa tentative se poursuit au-delà de l’heure de fermeture des accès.</p>
+      <p><strong>Exemple :</strong> pour une évaluation accessible de 17 h à 18 h, avec une durée individuelle de 25 minutes :</p>
+      <table class="rules-schedule">
+        <thead><tr><th scope="col">Heure de début</th><th scope="col">Heure limite de composition</th></tr></thead>
+        <tbody><tr><td>17 h 00</td><td>17 h 25</td></tr><tr><td>17 h 15</td><td>17 h 40</td></tr><tr><td>17 h 30</td><td>17 h 55</td></tr><tr><td>17 h 45</td><td>18 h 10</td></tr><tr><td>17 h 59</td><td>18 h 24</td></tr></tbody>
+      </table>
+      <p>À partir de 18 h 00, aucune nouvelle tentative ne pourra être lancée. Cependant, les étudiants ayant déjà commencé pourront poursuivre normalement leur composition.</p>
+      <p>Il est fortement recommandé de commencer dès l’ouverture de l’évaluation afin d’éviter les difficultés techniques de dernière minute.</p>
+      <p><strong>Tous les horaires sont exprimés en heure de Guinée (UTC+0).</strong></p>
+      <h3>3. Pendant l’évaluation</h3>
+      <ul>
+        <li>Lire attentivement chaque question avant de sélectionner une réponse.</li>
+        <li>Surveiller régulièrement le chronomètre.</li>
+        <li>Tenir compte des avertissements du chronomètre à 60, 30 et 10 secondes.</li>
+        <li>Ne pas actualiser la page, fermer le navigateur ou changer de compte Google.</li>
+        <li>Éviter les appels téléphoniques et l’utilisation d’autres applications.</li>
+        <li>Composer individuellement, sans assistance extérieure.</li>
+        <li>Éviter toute action susceptible d’interrompre la connexion Internet.</li>
+        <li>Ne pas attendre les dernières secondes pour soumettre sa tentative.</li>
+      </ul>
+      <h3>4. Soumission et notation</h3>
+      <ul>
+        <li>Cliquer sur « Soumettre ma tentative » dès que le travail est terminé.</li>
+        <li>Attendre la confirmation de l’enregistrement et l’affichage de la note.</li>
+        <li>À l’expiration du chronomètre individuel, la soumission est automatiquement déclenchée.</li>
+        <li>En cas d’interruption de la connexion, les réponses déjà sauvegardées sur le serveur seront prises en compte.</li>
+        <li>Les questions sans réponse valent zéro.</li>
+        <li>La note finale est calculée sur 10.</li>
+        <li>Le nombre de tentatives autorisées doit être strictement respecté.</li>
+      </ul>
+      <h3>5. Dispositions générales</h3>
+      <p>Les questions et les réponses proposées sont organisées de manière aléatoire. Deux étudiants peuvent donc recevoir des questions différentes ou présentées dans un ordre différent.</p>
+      <p>L’accès aux évaluations officielles est exclusivement réservé aux étudiants autorisés.</p>
+      <p>En cas de difficulté technique, effectuer une capture d’écran du problème et contacter immédiatement l’enseignant.</p>
+      <h3>6. Assistance technique</h3>
+      <p><strong>WhatsApp :</strong> À renseigner<br><strong>E-mail :</strong> <a href="mailto:btraore850@gmail.com">btraore850@gmail.com</a></p>
+      <p id="rulesTimerNote" class="rules-timer-note" hidden>Le chronomètre continue pendant la consultation des consignes.</p>
+    </div>
+    <div class="rules-footer"><button class="button rules-button" type="button" data-close-rules>Fermer</button></div>
+  </div>
+</dialog>
+<script>
+(()=>{'use strict';
+  const dialog=document.getElementById('examRules');
+  let opener=null;
+  const scrollArea=dialog.querySelector('.rules-body');
+  function showRules(event){
+    opener=event.currentTarget;
+    document.getElementById('rulesTimerNote').hidden=document.getElementById('examTimer').hidden;
+    if(!dialog.open)dialog.showModal();
+    scrollArea.scrollTop=0;
+  }
+  document.querySelectorAll('[data-open-rules]').forEach(button=>button.addEventListener('click',showRules));
+  dialog.querySelectorAll('[data-close-rules]').forEach(button=>button.addEventListener('click',()=>dialog.close()));
+  dialog.addEventListener('close',()=>{if(opener&&!opener.closest('[hidden]'))opener.focus();});
+})();
+</script>
+</body>
+</html>
